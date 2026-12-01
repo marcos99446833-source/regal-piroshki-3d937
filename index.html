@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rifa Online</title>
+<style>
+:root{--cor:#0f7b4f;--fundo:#f3f5f2;--card:#fff;--texto:#17211c;--suave:#64706a;--linha:#dbe0dc}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.45;padding-bottom:130px}
+main,header>div{max-width:760px;margin:auto;padding:0 16px}
+header{background:var(--cor);color:var(--sobre,#fff);padding:28px 0}
+h1{font-size:1.9rem;line-height:1.15}h2{font-size:1.15rem;margin-bottom:10px}
+.card{background:var(--card);color:#17211c;border:1px solid var(--linha);border-radius:14px;padding:16px;margin-top:16px}
+#logo{display:block;max-width:100%;max-height:260px;margin:0 auto 14px;border-radius:10px}
+#foto{width:100%;max-height:420px;object-fit:contain;border-radius:10px;margin-bottom:12px}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.fatos{display:flex;gap:24px;flex-wrap:wrap;margin-top:12px}.fatos b{display:block;font-size:1.25rem}.fatos span{color:var(--suave);font-size:.85rem}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+.n{height:46px;border:1.5px solid var(--cor);background:#fff;color:#17211c;border-radius:9px;font:600 .95rem system-ui;cursor:pointer}
+.n.reservado{background:#ffe08a;border-color:#d9a400}
+.n.vendido{background:#c9ceca;border-color:#c9ceca;color:#6b736e;text-decoration:line-through}
+.n.sel{background:var(--cor);border-color:var(--cor);color:var(--sobre,#fff)}
+.n:disabled{cursor:not-allowed}
+.legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;margin-bottom:12px}
+.legenda i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1.5px solid var(--cor)}
+button,.btn{font:600 1rem system-ui;border:0;border-radius:10px;padding:12px 16px;background:var(--cor);color:var(--sobre,#fff);cursor:pointer}
+button.sec{background:#e7ebe8;color:#17211c}
+#barra{position:fixed;left:0;right:0;bottom:0;background:#fff;color:#17211c;border-top:1px solid var(--linha);padding:12px 16px;box-shadow:0 -4px 18px #0002}
+#barra>div{max-width:728px;margin:auto}#resumo{margin-bottom:8px;max-height:44px;overflow:auto;font-size:.9rem}
+#comprar{width:100%;background:#128c4a;color:#fff}
+footer{text-align:center;margin-top:28px}footer button{background:none;color:inherit;opacity:.6;font-size:.85rem}
+#admin{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10;overflow:auto;-webkit-overflow-scrolling:touch;color:#17211c;background:#fff;padding:16px}
+#admin>div{max-width:760px;margin:auto;padding-bottom:40px}
+body.noAdmin{overflow:hidden}
+#confirma{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:#0009}
+#confirma>div{width:100%;max-width:420px}
+label{display:block;font-weight:600;font-size:.9rem;margin-top:12px}
+input,textarea,select{width:100%;font:1rem system-ui;padding:10px;border:1px solid #bbc3be;border-radius:8px;margin-top:4px;background:#fff;color:#17211c}
+input[type=color]{height:46px;padding:4px}
+.linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.linha>*{flex:1}
+.aba.ativa,.modo.ativa{background:var(--cor);color:var(--sobre,#fff)}
+.aviso{background:#fff3cd;color:#5c4600;text-align:center;font-size:.85rem;padding:8px 16px}
+#msg{position:sticky;bottom:0;background:#fff;font-weight:600;color:#a3271c;padding:8px 0;min-height:1.4em}
+td button{padding:8px 10px;font-size:.85rem}.paleta{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin-bottom:8px}.paleta button{height:44px;padding:0;border:1px solid #0003;border-radius:10px}.paleta button[aria-pressed=true]{outline:3px solid #111;outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--linha);padding:8px 4px;text-align:left;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div id="semjs" class="aviso">Se este aviso não sumir, o site não está funcionando neste visualizador. Salve o arquivo e abra no Chrome ou no Safari.</div>
+<div id="confirma" role="alertdialog" aria-labelledby="pergunta" hidden><div class="card"><p id="pergunta"></p><div class="linha"><button type="button" class="sec" id="nao">Cancelar</button><button type="button" id="sim">Confirmar</button></div></div></div>
+<header><div><img id="logo" alt="Logo da rifa" hidden><h1 id="titulo">Carregando…</h1><p id="organizador"></p></div></header>
+<main>
+  <section class="card">
+    <img id="foto" alt="Foto do prêmio" hidden>
+    <h2 id="premio"></h2>
+    <p id="descricao" class="pre"></p>
+    <div class="fatos">
+      <div><span>Valor por número</span><b id="preco"></b></div>
+      <div><span>Sorteio</span><b id="data"></b></div>
+      <div><span>Disponíveis</span><b id="livres"></b></div>
+    </div>
+  </section>
+  <section class="card" id="ganhadorBox" hidden><h2>🎉 Número sorteado: <span id="ganhador"></span></h2></section>
+  <section class="card">
+    <h2>Escolha seus números</h2>
+    <div class="legenda"><span><i></i>Disponível</span><span><i style="background:#ffe08a;border-color:#d9a400"></i>Reservado</span><span><i style="background:#c9ceca;border-color:#c9ceca"></i>Vendido</span></div>
+    <div id="grade" class="grade"></div>
+  </section>
+  <section class="card" id="regrasBox" hidden><h2>Regulamento</h2><p id="regras" class="pre"></p></section>
+  <footer><button id="abrirAdmin">Área do administrador</button></footer>
+</main>
+<div id="barra" hidden><div><p id="resumo"></p><button id="comprar">Comprar pelo WhatsApp</button></div></div>
+
+<div id="admin" role="dialog" aria-label="Painel do administrador" hidden><div>
+  <div class="linha"><h2>Painel do administrador</h2><button class="sec" id="fechar" style="flex:0">Fechar</button></div>
+  <form id="login">
+    <label id="campoEmail">E-mail<input id="email" type="email" autocomplete="username"></label>
+    <label>Senha<input id="senha" type="password" autocomplete="current-password" required></label>
+    <div class="linha"><button type="button" id="entrar">Entrar</button></div>
+  </form>
+  <div id="painel" hidden>
+    <div class="linha"><button class="sec aba ativa" data-aba="aImagens">Logo e foto</button><button class="sec aba" data-aba="aNumeros">Números</button><button class="sec aba" data-aba="aEditar">Editar rifa</button><button class="sec aba" data-aba="aCores">Cores</button><button class="sec aba" data-aba="aZap">WhatsApp</button><button class="sec aba" data-aba="aCompradores">Compradores</button><button class="sec aba" data-aba="aSenha">Senha</button><button class="sec" id="sair">Sair</button></div>
+    <section id="aNumeros" hidden>
+      <p>Escolha a marcação e toque nos números. <b>Para liberar, toque em um número vendido e confirme.</b></p>
+      <div class="linha"><button class="sec modo ativa" data-modo="vendido">Vendido</button><button class="sec modo" data-modo="reservado">Reservado</button><button class="sec modo" data-modo="livre">Liberar</button></div>
+      <div class="linha"><label>Nome do comprador (opcional)<input id="cNome"></label><label>Telefone (opcional)<input id="cTel" inputmode="tel"></label></div>
+      <p id="totais" style="margin:10px 0"></p>
+      <div id="gradeAdmin" class="grade"></div>
+    </section>
+    <form id="aEditar" hidden>
+      <label>Título da rifa<input name="titulo" required></label>
+      <label>Organizador<input name="organizador"></label>
+      <label>Prêmio<input name="premio"></label>
+      <label>Descrição<textarea name="descricao" rows="3"></textarea></label>
+      <label>Valor por número em dólares (US$)<input name="preco" type="number" min="0" step="0.01" required></label>
+      <label>Data do sorteio<input name="data" type="date"></label>
+      <label>Mensagem enviada pelo comprador ({numeros}, {total}, {titulo})<textarea name="mensagem" rows="3"></textarea></label>
+      <div class="linha"><label>Quantidade de números (até 1000)<input name="quantidade" type="number" min="1" max="1000" required></label><label>Começa em<select name="inicio"><option value="1">1</option><option value="0">0</option></select></label></div>
+      <label>Regulamento<textarea name="regras" rows="4"></textarea></label>
+      <label>Número sorteado (deixe vazio antes do sorteio)<input name="ganhador" inputmode="numeric"></label>
+      <div class="linha"><button type="button" id="salvar">Salvar alterações</button></div>
+      <div class="linha"><button type="button" class="sec" id="zerar">Nova rifa: liberar todos os números</button></div>
+    </form>
+    <section id="aImagens">
+      <p>As imagens são salvas automaticamente.</p>
+      <h2 style="margin-top:16px">Logo do cabeçalho do site</h2>
+      <input id="arqLogo" type="file" accept="image/*" hidden>
+      <div class="linha"><button type="button" data-escolher="arqLogo">Escolher da galeria</button><button type="button" class="sec" id="semLogo">Remover</button></div>
+      <p id="msgLogo" role="status" style="font-weight:600"></p>
+      <img id="previaLogo" alt="Prévia do cabeçalho" style="max-width:100%;max-height:200px;border-radius:8px" hidden>
+      <h2 style="margin-top:16px">Foto do prêmio</h2>
+      <input id="arquivo" type="file" accept="image/*" hidden>
+      <div class="linha"><button type="button" data-escolher="arquivo">Escolher da galeria</button><button type="button" class="sec" id="semFoto">Remover</button></div>
+      <p id="msgFoto" role="status" style="font-weight:600"></p>
+      <img id="previa" alt="Prévia da foto do prêmio" style="max-width:100%;max-height:200px;border-radius:8px" hidden>
+    </section>
+    <section id="aCores" hidden>
+      <p>Toque em uma cor. Ela é salva automaticamente.</p>
+      <h2 style="margin-top:16px">Cor principal (cabeçalho e botões)</h2>
+      <div class="paleta" data-campo="cor"></div>
+      <div class="linha"><label>Qualquer outra cor<input type="color" id="livre-cor"></label><label>Código da cor<input id="hex-cor" maxlength="7" placeholder="#000000" autocapitalize="off"></label></div>
+      <div class="linha"><button type="button" class="sec" data-aplicar="cor">Usar este código</button></div>
+      <h2 style="margin-top:16px">Cor de fundo da página</h2>
+      <div class="paleta" data-campo="fundo"></div>
+      <div class="linha"><label>Qualquer outra cor<input type="color" id="livre-fundo"></label><label>Código da cor<input id="hex-fundo" maxlength="7" placeholder="#000000" autocapitalize="off"></label></div>
+      <div class="linha"><button type="button" class="sec" data-aplicar="fundo">Usar este código</button></div>
+    </section>
+    <section id="aZap" hidden>
+      <label>Número do WhatsApp para compra, com código do país (ex.: +1 843 231 0562)<input id="zap" type="tel"></label>
+      <div class="linha"><button type="button" id="salvarZap">Salvar número</button></div>
+    </section>
+    <section id="aSenha" hidden>
+      <label>Senha atual<input id="sAtual" type="password" autocomplete="current-password"></label>
+      <label>Nova senha (mínimo 8 caracteres)<input id="sNova" type="password" autocomplete="new-password"></label>
+      <label>Repita a nova senha<input id="sRepete" type="password" autocomplete="new-password"></label>
+      <div class="linha"><button type="button" class="sec" id="verSenha">Mostrar senhas</button><button type="button" id="salvarSenha">Alterar senha</button></div>
+    </section>
+    <section id="aCompradores" hidden><table><thead><tr><th>Nº</th><th>Situação</th><th>Nome</th><th>Telefone</th><th>Ação</th></tr></thead><tbody id="lista"></tbody></table></section>
+  </div>
+  <p id="msg" role="status"></p>
+  <p style="font-size:.8rem;color:#64706a">Versão 10</p>
+</div></div>
+
+<script>
+/* ===== CONFIGURAÇÃO: cole aqui os dados do seu projeto Supabase (veja o LEIA-ME) ===== */
+const SUPABASE_URL = "";   // ex.: "https://abcdxyz.supabase.co"
+const SUPABASE_KEY = "";   // chave "publishable" ou "anon" (NUNCA a secret / service_role)
+/* ===================================================================================== */
+
+const DEMO = !SUPABASE_URL || !SUPABASE_KEY;
+const BASE = SUPABASE_URL.replace(/\/+$/, "");
+const PADRAO = {titulo:"Minha Rifa",organizador:"",premio:"Nome do prêmio",descricao:"Descreva aqui o prêmio.",foto:"",logo:"",preco:10,data:"",whatsapp:"+1 843 231 0562",
+  mensagem:"Olá! Quero comprar na {titulo} os números: {numeros}. Total: {total}.",quantidade:100,inicio:1,cor:"#0f7b4f",fundo:"#f3f5f2",regras:"",ganhador:""};
+const $ = id => document.getElementById(id);
+let cfg = {...PADRAO}, status = {}, compradores = {}, sel = new Set(), modo = "vendido", logado = false, carregado = false;
+let sessao = null;
+try { sessao = JSON.parse(sessionStorage.getItem("rifaSessao")); } catch {}
+
+/* ---------- Armazenamento ---------- */
+function lerDemo(){ try { return JSON.parse(localStorage.getItem("rifaDemo")) || {}; } catch { return {}; } }
+function gravarDemo(){ try { localStorage.setItem("rifaDemo", JSON.stringify({cfg,status,compradores})); } catch { throw new Error("Não foi possível salvar neste aparelho."); } }
+function guardarSessao(s){ sessao = s; try { s ? sessionStorage.setItem("rifaSessao", JSON.stringify(s)) : sessionStorage.removeItem("rifaSessao"); } catch {} }
+async function auth(tipo, corpo){
+  const r = await fetch(`${BASE}/auth/v1/token?grant_type=${tipo}`, {method:"POST", headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"}, body:JSON.stringify(corpo)});
+  if (!r.ok) throw new Error(tipo === "password" ? "E-mail ou senha incorretos." : "Sessão expirada. Entre novamente.");
+  const j = await r.json();
+  guardarSessao({token:j.access_token, refresh:j.refresh_token, expira:Date.now() + (j.expires_in - 60) * 1000});
+}
+async function api(caminho, {metodo="GET", corpo, comoAdmin=false, prefer}={}){
+  const h = {apikey:SUPABASE_KEY};
+  if (comoAdmin) {
+    if (!sessao) throw new Error("Entre novamente.");
+    if (Date.now() > sessao.expira) {
+      try { await auth("refresh_token", {refresh_token:sessao.refresh}); } catch (e) { sair(); throw e; }
+    }
+    h.Authorization = "Bearer " + sessao.token;
+  }
+  if (corpo) h["Content-Type"] = "application/json";
+  if (prefer) h.Prefer = prefer;
+  const r = await fetch(`${BASE}/rest/v1/${caminho}`, {method:metodo, headers:h, body:corpo && JSON.stringify(corpo), cache:"no-store"});
+  if (!r.ok) throw new Error("Não foi possível salvar ou carregar (erro " + r.status + ").");
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+const UPSERT = "resolution=merge-duplicates,return=minimal";
+
+async function carregar(){
+  if (DEMO) { const d = lerDemo(); cfg = {...PADRAO,...d.cfg}; status = d.status || {}; compradores = d.compradores || {}; }
+  else {
+    const [r, n] = await Promise.all([api("rifa?id=eq.1&select=config"), api("numeros?select=numero,status&limit=1000")]);
+    cfg = {...PADRAO, ...(r[0]?.config)}; status = Object.fromEntries(n.map(x => [x.numero, x.status]));
+    if (logado) {
+      const c = await api("compradores?select=*&limit=1000", {comoAdmin:true});
+      compradores = Object.fromEntries(c.map(x => [x.numero, {nome:x.nome, telefone:x.telefone}]));
+    }
+  }
+  if (!cfg.whatsapp) cfg.whatsapp = PADRAO.whatsapp;
+  carregado = true;
+}
+
+/* ---------- Tela ---------- */
+const lista = () => Array.from({length:+cfg.quantidade}, (_, i) => i + +cfg.inicio);
+const fmt = n => String(n).padStart(String(+cfg.quantidade + +cfg.inicio - 1).length, "0");
+const reais = v => v.toLocaleString("en-US", {style:"currency", currency:"USD"});
+const corOk = (c, p) => /^#[0-9a-f]{6}$/i.test(c) ? c : p;
+const contraste = c => { const [r,g,b] = [1,3,5].map(i => parseInt(c.slice(i,i+2),16)); return r*.299+g*.587+b*.114 > 150 ? "#111" : "#fff"; };
+
+function botao(n, admin){
+  const b = document.createElement("button"), s = status[n];
+  b.type = "button"; b.textContent = fmt(n); b.dataset.n = n;
+  b.className = "n" + (s ? " " + s : "") + (!admin && sel.has(n) ? " sel" : "");
+  b.setAttribute("aria-label", `Número ${fmt(n)}, ${s || "disponível"}`);
+  if (!admin) { b.disabled = !!s || cfg.ganhador !== ""; b.setAttribute("aria-pressed", sel.has(n)); }
+  return b;
+}
+function desenhar(){
+  const cor = corOk(cfg.cor, PADRAO.cor), fundo = corOk(cfg.fundo, PADRAO.fundo), css = document.documentElement.style;
+  css.setProperty("--cor", cor); css.setProperty("--sobre", contraste(cor)); css.setProperty("--fundo", fundo);
+  document.body.style.color = contraste(fundo) === "#fff" ? "#fff" : "#17211c";
+  document.title = cfg.titulo;
+  for (const k of ["titulo","premio","descricao","regras","ganhador"]) $(k).textContent = cfg[k];
+  $("organizador").textContent = cfg.organizador ? "Organização: " + cfg.organizador : "";
+  $("preco").textContent = reais(+cfg.preco);
+  $("data").textContent = cfg.data ? cfg.data.split("-").reverse().join("/") : "A definir";
+  const nums = lista(), livres = nums.filter(n => !status[n]);
+  $("livres").textContent = `${livres.length} de ${nums.length}`;
+  $("foto").hidden = !cfg.foto; if (/^(data:image\/|https:\/\/)/.test(cfg.foto)) $("foto").src = cfg.foto;
+  $("logo").hidden = !cfg.logo; if (/^(data:image\/|https:\/\/)/.test(cfg.logo)) $("logo").src = cfg.logo;
+  $("regrasBox").hidden = !cfg.regras; $("ganhadorBox").hidden = cfg.ganhador === "";
+  sel = new Set([...sel].filter(n => livres.includes(n) && cfg.ganhador === ""));
+  $("grade").replaceChildren(...nums.map(n => botao(n)));
+  barra();
+  if (logado) {
+    $("gradeAdmin").replaceChildren(...nums.map(n => botao(n, true)));
+    const v = nums.filter(n => status[n] === "vendido").length, r = nums.filter(n => status[n] === "reservado").length;
+    $("totais").textContent = `Vendidos: ${v} (${reais(v * +cfg.preco)}) · Reservados: ${r} · Livres: ${livres.length}`;
+    $("lista").replaceChildren(...nums.filter(n => status[n]).map(n => {
+      const tr = document.createElement("tr");
+      for (const t of [fmt(n), status[n], compradores[n]?.nome || "—", compradores[n]?.telefone || "—"]) tr.insertCell().textContent = t;
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = "Liberar"; b.dataset.liberar = n;
+      tr.insertCell().append(b);
+      return tr;
+    }));
+  }
+}
+const escolhidos = () => [...sel].sort((a,b) => a-b).map(fmt).join(", ");
+function barra(){
+  $("barra").hidden = !sel.size;
+  $("resumo").textContent = `Números: ${escolhidos()} — Total: ${reais(sel.size * +cfg.preco)}`;
+}
+$("grade").onclick = e => {
+  const b = e.target.closest(".n"); if (!b || b.disabled) return;
+  const n = +b.dataset.n; sel.has(n) ? sel.delete(n) : sel.add(n);
+  b.classList.toggle("sel"); b.setAttribute("aria-pressed", sel.has(n)); barra();
+};
+$("comprar").onclick = async () => {
+  let fone = String(cfg.whatsapp).replace(/\D/g, "");
+  if (fone.length === 10 && !String(cfg.whatsapp).trim().startsWith("+")) fone = "1" + fone;
+  if (fone.length < 11) return alert("O organizador ainda não cadastrou o WhatsApp.");
+  const texto = cfg.mensagem.replaceAll("{titulo}", cfg.titulo).replaceAll("{numeros}", escolhidos()).replaceAll("{total}", reais(sel.size * +cfg.preco));
+  location.href = `https://wa.me/${fone}?text=${encodeURIComponent(texto)}`;
+};
+
+/* ---------- Administrador ---------- */
+const avisar = t => $("msg").textContent = t;
+function preencher(){
+  const f = $("aEditar"); for (const el of f.elements) if (el.name) el.value = cfg[el.name];
+  for (const i of IMAGENS) { $(i.msg).textContent = ""; previa(i); } $("zap").value = cfg.whatsapp; marcarCores();
+}
+async function entrarPainel(){
+  logado = true; await carregar(); $("login").hidden = true; $("painel").hidden = false; preencher(); desenhar();
+}
+function limparSenhas(){ for (const id of ["sAtual","sNova","sRepete"]) { $(id).value = ""; $(id).type = "password"; } $("verSenha").textContent = "Mostrar senhas"; }
+function sair(){ limparSenhas(); guardarSessao(null); logado = false; compradores = {}; $("lista").replaceChildren(); $("gradeAdmin").replaceChildren(); $("painel").hidden = true; $("login").hidden = false; }
+$("abrirAdmin").onclick = async () => {
+  avisar(""); $("admin").hidden = false; document.body.classList.add("noAdmin");
+  if (sessao && !logado) try { await entrarPainel(); } catch (e) { sair(); avisar(e.message); }
+};
+$("fechar").onclick = () => { $("admin").hidden = true; document.body.classList.remove("noAdmin"); };
+$("sair").onclick = () => { sair(); avisar("Você saiu."); };
+// Senha inicial do modo demonstração, guardada como código (ignora espaços e maiúsculas).
+const SENHA_DEMO = 784994875;
+function resumoSenha(t){
+  let h = 2166136261;
+  for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return h;
+}
+function senhaDemoCorreta(t){
+  let nova = null; try { nova = localStorage.getItem("rifaSenha"); } catch {}
+  return nova ? String(resumoSenha(t)) === nova : resumoSenha(t.replace(/\s/g, "").toLowerCase()) === SENHA_DEMO;
+}
+async function fazerLogin(){
+  avisar("Entrando…");
+  try {
+    if (DEMO) { if (!senhaDemoCorreta($("senha").value)) throw new Error("Senha incorreta."); }
+    else {
+      await auth("password", {email:$("email").value.trim(), password:$("senha").value});
+      if (await api("rpc/is_admin", {metodo:"POST", corpo:{}, comoAdmin:true}) !== true) { guardarSessao(null); throw new Error("Esta conta não é administradora."); }
+    }
+    await entrarPainel(); $("senha").value = ""; avisar("");
+  } catch (e) { sair(); avisar(e.message); }
+}
+$("entrar").onclick = fazerLogin;
+$("login").onsubmit = e => e.preventDefault();
+$("login").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); fazerLogin(); } };
+document.querySelectorAll(".aba").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".aba").forEach(x => { x.classList.toggle("ativa", x === b); $(x.dataset.aba).hidden = x !== b; }); avisar("");
+});
+document.querySelectorAll(".modo").forEach(b => b.onclick = () => {
+  modo = b.dataset.modo; document.querySelectorAll(".modo").forEach(x => x.classList.toggle("ativa", x === b));
+});
+// Confirmação própria: alguns visualizadores bloqueiam a janela confirm() do navegador.
+function confirmar(texto){
+  $("pergunta").textContent = texto; $("confirma").hidden = false;
+  return new Promise(ok => {
+    const responder = r => { $("confirma").hidden = true; ok(r); };
+    $("sim").onclick = () => responder(true); $("nao").onclick = () => responder(false);
+  });
+}
+let ocupado = false;
+async function operar(fn, ok){
+  if (ocupado) return; ocupado = true; avisar("Salvando…");
+  try { await fn(); await carregar(); desenhar(); avisar(ok); }
+  catch (e) { avisar(e.message); }
+  ocupado = false;
+}
+async function marcar(n, acao){
+  if (acao === "livre" && !status[n]) return avisar(`O número ${fmt(n)} já está disponível.`);
+  if (acao === "livre" && !await confirmar(`Liberar o número ${fmt(n)}? Os dados do comprador serão apagados.`)) return;
+  if (acao !== "livre" && status[n] === "vendido" && !await confirmar(`O número ${fmt(n)} já está vendido. Mudar para reservado?`)) return;
+  let nome = $("cNome").value.trim(), telefone = $("cTel").value.trim();
+  // Sem dados digitados, mantém o comprador já cadastrado (ex.: reservado -> vendido).
+  if (!nome && !telefone && compradores[n]) ({nome, telefone} = compradores[n]);
+  operar(async () => {
+    if (DEMO) {
+      if (acao === "livre") { delete status[n]; delete compradores[n]; }
+      else { status[n] = acao; compradores[n] = {nome, telefone}; }
+      gravarDemo();
+    } else if (acao === "livre") {
+      await api(`compradores?numero=eq.${n}`, {metodo:"DELETE", comoAdmin:true});
+      await api(`numeros?numero=eq.${n}`, {metodo:"DELETE", comoAdmin:true});
+    } else {
+      await api("numeros", {metodo:"POST", corpo:{numero:n, status:acao}, comoAdmin:true, prefer:UPSERT});
+      await api("compradores", {metodo:"POST", corpo:{numero:n, nome, telefone}, comoAdmin:true, prefer:UPSERT});
+    }
+  }, acao === "livre" ? `Número ${fmt(n)} liberado.` : `Número ${fmt(n)} marcado como ${acao}.`);
+}
+$("gradeAdmin").onclick = e => {
+  const b = e.target.closest(".n"); if (!b) return;
+  const n = +b.dataset.n;
+  // Tocar de novo em um número com a mesma marcação oferece liberar.
+  marcar(n, status[n] === modo ? "livre" : modo);
+};
+$("lista").onclick = e => { const b = e.target.closest("[data-liberar]"); if (b) marcar(+b.dataset.liberar, "livre"); };
+const IMAGENS = [
+  {campo:"logo", entrada:"arqLogo", msg:"msgLogo", previa:"previaLogo", remover:"semLogo"},
+  {campo:"foto", entrada:"arquivo", msg:"msgFoto", previa:"previa", remover:"semFoto"}
+];
+function previa(i){
+  const img = $(i.previa), v = cfg[i.campo];
+  img.hidden = !v; if (v) img.src = v; else img.removeAttribute("src");
+}
+const avisarImagem = (i, t) => { $(i.msg).textContent = t; avisar(t); };
+// Reduz a imagem para ocupar pouco espaço (usa FileReader + Image, que funcionam em mais navegadores).
+function reduzir(arquivo){
+  return new Promise((ok, falha) => {
+    const leitor = new FileReader();
+    leitor.onerror = falha;
+    leitor.onload = () => {
+      const img = new Image();
+      img.onerror = falha;
+      img.onload = () => {
+        const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        const x = c.getContext("2d"); x.drawImage(img, 0, 0, c.width, c.height);
+        // Mantém o fundo transparente de logos em PNG quando o arquivo fica pequeno.
+        if (arquivo.type === "image/png") { const png = c.toDataURL("image/png"); if (png.length < 400000) return ok(png); }
+        x.globalCompositeOperation = "destination-over"; x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+        ok(c.toDataURL("image/jpeg", .75));
+      };
+      img.src = leitor.result;
+    };
+    leitor.readAsDataURL(arquivo);
+  });
+}
+async function salvarImagem(i, nova, ok){
+  if (ocupado) return avisarImagem(i, "Aguarde um instante e tente novamente.");
+  ocupado = true; avisarImagem(i, "Salvando imagem…");
+  try {
+    await carregar();
+    const novo = {...cfg, [i.campo]:nova};
+    if (DEMO) { const antes = cfg; cfg = novo; try { gravarDemo(); } catch (x) { cfg = antes; throw x; } }
+    else await api("rifa", {metodo:"POST", corpo:{id:1, config:novo}, comoAdmin:true, prefer:UPSERT});
+    cfg = novo; previa(i); desenhar(); avisarImagem(i, ok);
+  } catch (e) { avisarImagem(i, e.message); }
+  ocupado = false;
+}
+for (const i of IMAGENS) {
+  $(i.entrada).onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    avisarImagem(i, "Preparando imagem…");
+    let nova;
+    try { nova = await reduzir(f); }
+    catch { e.target.value = ""; return avisarImagem(i, "Não foi possível ler essa imagem. Use JPG ou PNG (uma captura de tela também serve)."); }
+    e.target.value = "";
+    await salvarImagem(i, nova, "Imagem salva.");
+  };
+  $(i.remover).onclick = () => salvarImagem(i, "", "Imagem removida.");
+}
+document.querySelectorAll("[data-escolher]").forEach(b => b.onclick = () => $(b.dataset.escolher).click());
+$("aEditar").onsubmit = e => e.preventDefault();
+$("salvar").onclick = () => {
+  const f = $("aEditar"); if (!f.reportValidity()) return;
+  const novo = {...cfg, ...Object.fromEntries(new FormData(f))};
+  novo.preco = +novo.preco; novo.quantidade = Math.floor(+novo.quantidade); novo.inicio = +novo.inicio; novo.ganhador = novo.ganhador.trim();
+  const fora = Object.keys(status).some(n => +n < novo.inicio || +n >= novo.inicio + novo.quantidade);
+  if (fora) return avisar("Há números vendidos ou reservados fora dessa faixa. Libere-os antes.");
+  operar(async () => {
+    if (DEMO) { const antes = cfg; cfg = novo; try { gravarDemo(); } catch (x) { cfg = antes; throw x; } }
+    else await api("rifa", {metodo:"POST", corpo:{id:1, config:novo}, comoAdmin:true, prefer:UPSERT});
+  }, "Alterações salvas.");
+};
+$("verSenha").onclick = () => {
+  const ver = $("sAtual").type === "password";
+  for (const id of ["sAtual","sNova","sRepete"]) $(id).type = ver ? "text" : "password";
+  $("verSenha").textContent = ver ? "Ocultar senhas" : "Mostrar senhas";
+};
+$("salvarSenha").onclick = async () => {
+  const atual = $("sAtual").value, nova = $("sNova").value;
+  if (!atual) return avisar("Digite a senha atual.");
+  if (nova.length < 8) return avisar("A nova senha precisa ter pelo menos 8 caracteres.");
+  if (nova !== $("sRepete").value) return avisar("As duas novas senhas não são iguais.");
+  if (ocupado) return; ocupado = true; avisar("Alterando senha…");
+  try {
+    if (DEMO) {
+      if (!senhaDemoCorreta(atual)) throw new Error("Senha atual incorreta.");
+      try { localStorage.setItem("rifaSenha", String(resumoSenha(nova))); } catch { throw new Error("Não foi possível salvar neste aparelho."); }
+    } else {
+      const cabecalho = () => ({apikey:SUPABASE_KEY, Authorization:"Bearer " + sessao.token, "Content-Type":"application/json"});
+      const u = await fetch(`${BASE}/auth/v1/user`, {headers:cabecalho()});
+      if (!u.ok) throw new Error("Sessão expirada. Saia e entre novamente.");
+      const {email} = await u.json();
+      try { await auth("password", {email, password:atual}); } catch { throw new Error("Senha atual incorreta."); }
+      const r = await fetch(`${BASE}/auth/v1/user`, {method:"PUT", headers:cabecalho(), body:JSON.stringify({password:nova, current_password:atual})});
+      if (!r.ok) throw new Error("O Supabase recusou a nova senha. Use uma senha diferente e mais forte.");
+    }
+    limparSenhas(); avisar("Senha alterada com sucesso.");
+  } catch (e) { avisar(e.message); }
+  ocupado = false;
+};
+const PALETAS = {
+  cor: {"#0f7b4f":"Verde","#16a34a":"Verde vivo","#65a30d":"Verde limão","#14532d":"Verde escuro","#0f766e":"Verde-água","#0891b2":"Ciano",
+    "#0284c7":"Azul claro","#2563eb":"Azul","#1e3a8a":"Azul marinho","#4338ca":"Anil","#7c3aed":"Violeta","#6b21a8":"Roxo",
+    "#c026d3":"Magenta","#db2777":"Rosa","#f472b6":"Rosa claro","#be123c":"Carmim","#dc2626":"Vermelho","#7f1d1d":"Vinho",
+    "#ea580c":"Laranja","#f59e0b":"Âmbar","#facc15":"Amarelo","#d4af37":"Dourado","#92400e":"Marrom","#57534e":"Cinza quente",
+    "#475569":"Cinza azulado","#6b7280":"Cinza","#374151":"Grafite","#111827":"Azul quase preto","#000000":"Preto","#40e0d0":"Turquesa"},
+  fundo: {"#ffffff":"Branco","#f3f5f2":"Branco esverdeado","#f3f4f6":"Cinza claro","#e5e7eb":"Cinza","#fef9c3":"Amarelo claro","#fef3c7":"Creme",
+    "#ffedd5":"Pêssego","#fee2e2":"Vermelho claro","#fce7f3":"Rosa claro","#fae8ff":"Lilás","#ede9fe":"Violeta claro","#e0e7ff":"Anil claro",
+    "#dbeafe":"Azul claro","#cffafe":"Ciano claro","#ccfbf1":"Verde-água claro","#dcfce7":"Verde claro","#ecfccb":"Limão claro","#f5f0e6":"Areia",
+    "#374151":"Grafite","#1f2937":"Cinza escuro","#111827":"Azul quase preto","#000000":"Preto","#0b1f3a":"Azul noite","#052e16":"Verde noite",
+    "#2e1065":"Roxo noite","#450a0a":"Vinho escuro","#14532d":"Verde escuro","#1e3a8a":"Azul marinho","#431407":"Café","#500724":"Ameixa"}
+};
+function marcarCores(){
+  for (const campo in PALETAS) {
+    const atual = corOk(cfg[campo], PADRAO[campo]).toLowerCase();
+    $("livre-" + campo).value = atual; $("hex-" + campo).value = atual;
+    document.querySelectorAll(`[data-campo="${campo}"] button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.cor === atual));
+  }
+}
+function salvarCor(campo, valor){
+  let v = valor.trim().toLowerCase(); if (!v.startsWith("#")) v = "#" + v;
+  if (!/^#[0-9a-f]{6}$/.test(v)) return avisar("Código inválido. Use o formato #1a2b3c.");
+  if (ocupado) return avisar("Aguarde um instante e tente novamente.");
+  operar(async () => {
+    await carregar();
+    const novo = {...cfg, [campo]:v};
+    if (DEMO) { const antes = cfg; cfg = novo; try { gravarDemo(); } catch (x) { cfg = antes; throw x; } }
+    else await api("rifa", {metodo:"POST", corpo:{id:1, config:novo}, comoAdmin:true, prefer:UPSERT});
+  }, "Cor salva.").then(marcarCores);
+}
+for (const campo in PALETAS) {
+  document.querySelector(`[data-campo="${campo}"]`).replaceChildren(...Object.entries(PALETAS[campo]).map(([cor, nome]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.cor = cor; b.style.background = cor; b.title = nome; b.setAttribute("aria-label", nome);
+    b.onclick = () => salvarCor(campo, cor);
+    return b;
+  }));
+  $("livre-" + campo).onchange = e => salvarCor(campo, e.target.value);
+  $("hex-" + campo).onkeydown = e => { if (e.key === "Enter") salvarCor(campo, e.target.value); };
+}
+document.querySelectorAll("[data-aplicar]").forEach(b => b.onclick = () => salvarCor(b.dataset.aplicar, $("hex-" + b.dataset.aplicar).value));
+$("zap").onkeydown = e => { if (e.key === "Enter") $("salvarZap").click(); };
+$("salvarZap").onclick = () => {
+  const numero = $("zap").value.trim(), digitos = numero.replace(/\D/g, "");
+  if (digitos.length < 10 || digitos.length > 15) return avisar("Número inválido. Inclua o código do país e o DDD/área.");
+  operar(async () => {
+    const novo = {...cfg, whatsapp:numero};
+    if (DEMO) { const antes = cfg; cfg = novo; try { gravarDemo(); } catch (x) { cfg = antes; throw x; } }
+    else await api("rifa", {metodo:"POST", corpo:{id:1, config:novo}, comoAdmin:true, prefer:UPSERT});
+  }, "Número do WhatsApp salvo.");
+};
+$("zerar").onclick = async () => {
+  if (!await confirmar("Apagar TODAS as vendas, reservas e compradores? Não dá para desfazer.")) return;
+  operar(async () => {
+    if (DEMO) { status = {}; compradores = {}; gravarDemo(); }
+    else {
+      await api("compradores?numero=gte.0", {metodo:"DELETE", comoAdmin:true});
+      await api("numeros?numero=gte.0", {metodo:"DELETE", comoAdmin:true});
+    }
+  }, "Todos os números foram liberados.");
+};
+
+/* ---------- Início ---------- */
+$("semjs").hidden = true;
+$("campoEmail").hidden = DEMO;
+async function atualizar(){
+  if (ocupado) return;
+  try { await carregar(); desenhar(); }
+  catch (e) { if (!carregado) $("titulo").textContent = "Não foi possível carregar a rifa. Recarregue a página."; }
+}
+// A sessão salva só é usada quando o painel é aberto.
+atualizar();
+setInterval(atualizar, 30000);
+document.addEventListener("visibilitychange", () => document.hidden || atualizar());
+</script>
+</body>
+</html>
